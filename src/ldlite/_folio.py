@@ -128,7 +128,7 @@ class FolioClient:
                 # if they contain "newline-ish" characters like U+2028
                 record += f
                 if len(f) == 0 or f[-1] != "}":
-                    logger.warning("got fragment of srs record %f", f)
+                    logger.warning("got fragment %s of srs record %s", f, record)
                     continue
                 yield orjson.dumps(orjson.Fragment(record))
                 record = ""
