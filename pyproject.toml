@@ -15,8 +15,8 @@ dependencies = [
   # 1.4.1 fixes https://github.com/duckdb/duckdb-python/issues/78
   "duckdb>=1.5.0",
   # pytz is required for timestamptz columns in duckdb
-  # 2021.3 was released with 3.10
-  "pytz>=2021.3",
+  # 2022.6 was released with 3.11
+  "pytz>=2022.6",
   # 4.64 is the first release with type stubs
   "tqdm>=4.64.0",
   # 0.3 allows checking the path for id based paging
