@@ -243,6 +243,7 @@ class LDLite:
         limit: int | None = None,
         transform: bool | None = None,
         keep_raw: bool = True,
+        index_results: bool = True,
     ) -> list[str]:
         """Submits a query to a FOLIO module, and transforms and stores the result.
 
@@ -271,6 +272,9 @@ class LDLite:
 
         If *keep_raw* is set to False, then the raw table of
         __id, json will be dropped saving an estimated 20% disk space.
+
+        If *index_results* is set to False, then the resulting tables
+        will not be indexed.
 
         The *transform* parameter is no longer supported and will be
         removed in the future.  Instead, specify *json_depth* as 0 to
@@ -355,13 +359,14 @@ class LDLite:
         if keep_raw:
             newtables = [table, *newtables]
 
-        with LoggingTqdm(
-            desc="indexing",
-            leave=False,
-            disable=self._quiet,
-            bar_format=no_iters_format,
-        ) as progress:
-            self._database.index_prefix(table, progress)
+        if index_results:
+            with LoggingTqdm(
+                desc="indexing",
+                leave=False,
+                disable=self._quiet,
+                bar_format=no_iters_format,
+            ) as progress:
+                self._database.index_prefix(table, progress)
 
         logger.info("created tables: %s", newtables)
         return newtables

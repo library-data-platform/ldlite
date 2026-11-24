@@ -14,6 +14,7 @@ Please see [MIGRATING.md](./MIGRATING.md) for information on breaking changes.
 * Postgres 19 support
 * DuckDB 2.0 support
 * DEBUG level logging for internal operations
+* Flag to control whether result tables are indexed
 
 ### Fixed
 * [Breaking] Fixed generated identifiers that are longer than postgres' limit
