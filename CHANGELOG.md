@@ -10,6 +10,16 @@ Please see [MIGRATING.md](./MIGRATING.md) for information on breaking changes.
 ## [Unreleased]
 
 ### Added
+
+### Fixed
+
+### Changed
+
+### Removed
+
+## December 2026
+
+### Added
 * Python 3.15 support
 * Postgres 19 support
 * DuckDB 2.0 support
@@ -33,12 +43,12 @@ Please see [MIGRATING.md](./MIGRATING.md) for information on breaking changes.
 * [Breaking] Remove Postgres 14 support
 * [Breaking] Remove DuckDB 1.4 support
 
-## [4.0.1] - April
+## [4.0.1] - April 2026
 
 ### Changed
 * Relaxed datetime detection from ~rfc3339 to ~iso8601
 
-## [4.0.0] - April
+## [4.0.0] - April 2026
 
 ### Fixed
 * Invalid UTF8 strings when transforming json

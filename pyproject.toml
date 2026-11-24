@@ -4,15 +4,13 @@ build-backend = "pdm.backend"
 
 [project]
 name = "ldlite"
-version = "4.0.1"
+version = "5.0.0"
 description = "Lightweight analytics tool for FOLIO services"
 authors = [
   { name = "Katherine Bargar", email = "kbargar@fivecolleges.edu" },
   { name = "Nassib Nassar", email = "nassib@indexdata.com" },
 ]
 dependencies = [
-  # 1.4 introduces WITH ORDINALITY
-  # 1.4.1 fixes https://github.com/duckdb/duckdb-python/issues/78
   "duckdb>=1.5.0",
   # pytz is required for timestamptz columns in duckdb
   # 2022.6 was released with 3.11
