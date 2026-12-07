@@ -17,12 +17,38 @@ Please see [MIGRATING.md](./MIGRATING.md) for information on breaking changes.
 
 ### Removed
 
-## [4.0.1] - April
+## December 2026
+
+### Added
+* Python 3.15 support
+* Postgres 19 support
+* DuckDB 2.0 support
+* DEBUG level logging for internal operations
+* Flag to control whether result tables are indexed
+
+### Fixed
+* [Breaking] Fixed generated identifiers that are longer than postgres' limit
+
+### Changed
+* Switched from mypy to astral/ty for type checking
+* Upgraded developer tool versions
+* print() statement logging is now handled by an actual logger
+* Switched to using duckdb's appender for version 2.0+
+* Switched to standard tables from temp tables for transformation
+* Switched all tables to UNLOGGED
+
+### Removed
+* [Breaking] Remove legacy transformation codepath
+* [Breaking] Remove Python 3.10 support
+* [Breaking] Remove Postgres 14 support
+* [Breaking] Remove DuckDB 1.4 support
+
+## [4.0.1] - April 2026
 
 ### Changed
 * Relaxed datetime detection from ~rfc3339 to ~iso8601
 
-## [4.0.0] - April
+## [4.0.0] - April 2026
 
 ### Fixed
 * Invalid UTF8 strings when transforming json

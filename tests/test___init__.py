@@ -61,20 +61,6 @@ class TestIntegration:
         ld.query(table="g", path="/groups", query="cql.allRecords=1 sortby id")
         ld.select(table="g__t")
 
-    def test_ok_legacy_transform(self, folio_params: tuple[bool, FolioParams]) -> None:
-        from ldlite import LDLite as uut
-
-        ld = uut()
-        ld.connect_folio(*astuple(folio_params[1]))
-        ld.connect_db()
-        ld.query(
-            table="g",
-            path="/groups",
-            query="cql.allRecords=1 sortby id",
-            use_legacy_transform=True,
-        )
-        ld.select(table="g__t")
-
     def test_ok_limit(self, folio_params: tuple[bool, FolioParams]) -> None:
         from ldlite import LDLite as uut
 
@@ -114,7 +100,7 @@ class TestIntegration:
     def test_ok_postgres(
         self,
         folio_params: tuple[bool, FolioParams],
-        pg_dsn: None | Callable[[str], str],
+        pg_dsn: Callable[[str], str] | None,
     ) -> None:
         if pg_dsn is None:
             pytest.skip("Specify the pg host using --pg-host to run")
@@ -143,7 +129,7 @@ class TestIntegration:
     def test_ok_export_csv_postgres(
         self,
         folio_params: tuple[bool, FolioParams],
-        pg_dsn: None | Callable[[str], str],
+        pg_dsn: Callable[[str], str] | None,
         tmpdir: str,
     ) -> None:
         if pg_dsn is None:

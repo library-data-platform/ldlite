@@ -14,6 +14,44 @@ If you'd like support or assistance upgrading please feel free to reach out to l
 
 ## Latest Major Release
 
+### 5.0.0 - The "Business as usual" release
+
+Since the 4.0.0 release LDLite has been stable and uneventful.
+This is a maintenance release with a bug fix and small quality of life improvements.
+See the [CHANGELOG](./CHANGELOG.md) for a full list of changes.
+
+The highlights are:
+* Faster downloads and lowered memory usage with duckdb 2.0
+* Improved logging
+* 5-10% performance increase for the largest endpoints with postgres
+* Ability to skip indexing
+
+##### Steps to upgrade from 4.X.X
+Please refer to the [official python docs](https://docs.python.org/release/3.11.18/using/index.html) for guidance on installing at least python 3.11.
+You can use `python3 --version` to check which version you currently have installed.
+
+If you are using LDLite with postgres, please refer to the [official postgres docs](https://www.postgresql.org/docs/15/upgrading.html) for guidance on installing at least postgres 15.
+You can use `SELECT version();` to check which version you currently have installed.
+
+The `use_legacy_transform` parameter of the query method has been removed.
+Please ensure you're not passing this parameter before upgrading.
+
+A bug was fixed where long table and column names were being silently truncated.
+Because this could cause naming collisions a new algorithm to shorten the names has been introduced.
+To check to see if you currently being impacted, use:
+```sql
+SELECT
+	C.TABLE_NAME
+	,C.COLUMN_NAME
+FROM INFORMATION_SCHEMA.COLUMNS C
+WHERE
+	LENGTH(C.TABLE_NAME) = 63 OR
+	LENGTH(C.COLUMN_NAME) = 63
+```
+If there are tables or columns in this list, their names will be different after upgrading.
+Update any scripts using these tables or columns.
+
+
 ### 4.0.0 - The "I can't believe that actually worked" Release
 
 This release is the culmination of much theorizing, experimenting, and testing.

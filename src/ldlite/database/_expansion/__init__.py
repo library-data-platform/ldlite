@@ -1,27 +1,30 @@
 from __future__ import annotations
 
+import logging
 from collections import deque
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Iterator
     from typing import NoReturn
 
     from psycopg import sql
     from tqdm import tqdm
 
 
-from .node import Conn, Node
+from .node import Conn, Node, TableCreationSql
 from .recursive_nodes import ArrayNode, ObjectNode, RootNode
+
+logger = logging.getLogger("ldlite.transform")
 
 
 def _non_srs_statements(
     conn: Conn,
+    create_table_preamble: sql.SQL,
     source_table: sql.Identifier,
-    output_table: Callable[[str | None], tuple[str, sql.Identifier]],
     json_depth: int,
     scan_progress: tqdm[NoReturn],
-) -> Iterator[tuple[str, sql.Composed]]:
+) -> Iterator[TableCreationSql]:
     # Here be dragons! The nodes have inner state manipulations
     # that violate the space/time continuum:
     # * o.load_columns
@@ -34,17 +37,20 @@ def _non_srs_statements(
     # a transaction is opened to a minimum (which is a leaky abstraction).
     scan_progress.total = scan_progress.total if scan_progress.total is not None else 1
 
-    root = RootNode(source_table, output_table)
+    root = RootNode(source_table)
     onodes: deque[ObjectNode] = deque([root])
     while onodes:
         o = onodes.popleft()
+        logger.debug("processing object %s with %s objects remaining", o, len(onodes))
 
         if o.depth >= json_depth:
-            o.make_jsonb()
+            j = o.make_jsonb()
             scan_progress.update(1)
+            logger.debug("exceeded json_depth %s for %s", json_depth, j)
             continue
 
         o.load_columns(conn)
+        logger.debug("found %s columns in %s", len(o.direct(Node)), o)
         scan_progress.total += len(o.direct(Node))
         scan_progress.update(1)
 
@@ -52,19 +58,23 @@ def _non_srs_statements(
         anodes = deque(o.direct(ArrayNode))
         while anodes:
             a = anodes.popleft()
+            logger.debug("processing array %s with %s arrays remaining", a, len(anodes))
 
             if a.depth >= json_depth:
-                a.make_jsonb()
+                j = a.make_jsonb()
                 scan_progress.update(1)
+                logger.debug("exceeded json_depth %s for %s", json_depth, j)
                 continue
 
-            if n := a.make_temp(conn):
+            if n := a.make_temp(conn, create_table_preamble):
+                logger.debug("made temp table for %s containing %s", a, n)
                 if isinstance(n, ObjectNode):
                     onodes.append(n)
                 if isinstance(n, ArrayNode):
                     anodes.append(n)
                 scan_progress.total += 1
             else:
+                logger.debug("array %s was unknown/null type, discarding...", a)
                 a.unparent()
 
             scan_progress.update(1)
@@ -80,16 +90,16 @@ def _non_srs_statements(
 
 def non_srs_statements(
     conn: Conn,
+    create_table_preamble: sql.SQL,
     source_table: sql.Identifier,
-    output_table: Callable[[str | None], tuple[str, sql.Identifier]],
     json_depth: int,
     scan_progress: tqdm[NoReturn],
-) -> list[tuple[str, sql.Composed]]:
+) -> list[TableCreationSql]:
     return list(
         _non_srs_statements(
             conn,
+            create_table_preamble,
             source_table,
-            output_table,
             json_depth,
             scan_progress,
         ),

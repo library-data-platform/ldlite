@@ -1,16 +1,51 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, LiteralString, cast
 
 import duckdb
 import psycopg
+from psycopg import sql
 
 if TYPE_CHECKING:
     from typing import TypeAlias
 
-    from psycopg import sql
 
 Conn: TypeAlias = duckdb.DuckDBPyConnection | psycopg.Connection
+
+
+def literalize(stmt: sql.Composed) -> LiteralString:
+    # There isn't an overlap in types between duckdb/psycopg for execute
+    # This is defined twice rather than importing from a parent package
+    return cast("LiteralString", stmt.as_string())
+
+
+@dataclass
+class TableCreationSql:
+    output_path: str | None
+    parent_path: str | None
+    _columns: list[sql.Composable]
+    _source_stmt: sql.SQL
+    _source_table: sql.Identifier
+
+    def stamp(
+        self,
+        create_table_preamble: sql.SQL,
+        output_table: sql.Identifier,
+        parent_table: sql.Identifier,
+    ) -> sql.Composed:
+        return (
+            create_table_preamble.format(table=output_table)
+            + sql.SQL("\nSELECT\n")
+            + sql.SQL("\n    ,").join(self._columns)
+            + self._source_stmt.format(
+                source_table=self._source_table,
+                parent_table=parent_table,
+            )
+            + sql.SQL("""
+;ANALYZE {output_table} (__id);
+""").format(output_table=output_table)
+        )
 
 
 class Node:
